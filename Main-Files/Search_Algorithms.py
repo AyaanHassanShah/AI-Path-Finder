@@ -1,9 +1,10 @@
 """
 Search Algorithms Module
-Implements Depth-Limited Search, Iterative Deepening DFS, and Bidirectional Search
+Implements multiple search algorithms: DLS, IDDFS, Bidirectional, BFS, DFS, and UCS
 """
 
 from collections import deque
+import heapq
 
 class SearchAlgorithms:
     def __init__(self, grid_env):
@@ -332,3 +333,274 @@ class SearchAlgorithms:
         
         path.reverse()
         return path
+    
+    def bfs(self, start, target, visualizer=None):
+        """
+        Breadth-First Search (BFS)
+        
+        Args:
+            start: Start position (row, col)
+            target: Target position (row, col)
+            visualizer: Visualizer instance for GUI updates
+            
+        Returns:
+            List of positions representing path, or None if not found
+        """
+        self.frontier_history = []
+        self.explored_history = []
+        self.path = []
+        self.dynamic_obstacles = []
+        
+        queue = deque([start])
+        parent = {start: None}
+        visited = {start}
+        steps = 0
+        
+        while queue:
+            steps += 1
+            
+            # Check for stop flag
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    if visualizer:
+                        visualizer.update(
+                            frontier=list(queue),
+                            explored=list(visited),
+                            path=[],
+                            algorithm_name="Breadth-First Search (BFS)",
+                            depth_info="Stopped by user"
+                        )
+                    return None
+            
+            # Dynamic obstacles
+            if steps % 10 == 0 and visualizer:
+                obstacle = self.grid_env.spawn_dynamic_obstacle(
+                    exclude_positions=[start, target] + list(queue)
+                )
+                if obstacle:
+                    self.dynamic_obstacles.append(obstacle)
+            
+            current = queue.popleft()
+            self.explored_history.append(current)
+            
+            if current == target:
+                self.path = self.reconstruct_path(parent, current)
+                if visualizer:
+                    visualizer.update(
+                        frontier=[],
+                        explored=self.explored_history,
+                        path=self.path,
+                        algorithm_name="Breadth-First Search (BFS)",
+                        depth_info=f"Path Found! Length: {len(self.path)}"
+                    )
+                return self.path
+            
+            neighbors = self.grid_env.get_neighbors(current[0], current[1])
+            for neighbor in neighbors:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    parent[neighbor] = current
+                    queue.append(neighbor)
+            
+            # Visualization update
+            if visualizer and steps % 2 == 0:
+                visualizer.update(
+                    frontier=list(queue),
+                    explored=self.explored_history,
+                    path=[],
+                    algorithm_name="Breadth-First Search (BFS)",
+                    depth_info=f"Explored: {len(self.explored_history)} nodes"
+                )
+        
+        return None
+    
+    def dfs(self, start, target, visualizer=None):
+        """
+        Depth-First Search (DFS)
+        
+        Args:
+            start: Start position (row, col)
+            target: Target position (row, col)
+            visualizer: Visualizer instance for GUI updates
+            
+        Returns:
+            List of positions representing path, or None if not found
+        """
+        self.frontier_history = []
+        self.explored_history = []
+        self.path = []
+        self.dynamic_obstacles = []
+        
+        stack = [start]
+        parent = {start: None}
+        visited = {start}
+        explored_set = set()
+        steps = 0
+        
+        while stack:
+            steps += 1
+            
+            # Check for stop flag
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    if visualizer:
+                        visualizer.update(
+                            frontier=stack,
+                            explored=self.explored_history,
+                            path=[],
+                            algorithm_name="Depth-First Search (DFS)",
+                            depth_info="Stopped by user"
+                        )
+                    return None
+            
+            # Dynamic obstacles
+            if steps % 10 == 0 and visualizer:
+                obstacle = self.grid_env.spawn_dynamic_obstacle(
+                    exclude_positions=[start, target] + stack
+                )
+                if obstacle:
+                    self.dynamic_obstacles.append(obstacle)
+            
+            current = stack.pop()
+            
+            if current in explored_set:
+                continue
+            
+            explored_set.add(current)
+            self.explored_history.append(current)
+            
+            if current == target:
+                self.path = self.reconstruct_path(parent, current)
+                if visualizer:
+                    visualizer.update(
+                        frontier=[],
+                        explored=self.explored_history,
+                        path=self.path,
+                        algorithm_name="Depth-First Search (DFS)",
+                        depth_info=f"Path Found! Length: {len(self.path)}"
+                    )
+                return self.path
+            
+            neighbors = self.grid_env.get_neighbors(current[0], current[1])
+            neighbors.reverse()  # For DFS, reverse to explore in specific order
+            
+            for neighbor in neighbors:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    parent[neighbor] = current
+                    stack.append(neighbor)
+            
+            # Visualization update
+            if visualizer and steps % 2 == 0:
+                visualizer.update(
+                    frontier=stack[-10:] if len(stack) > 10 else stack,  # Show last 10 for clarity
+                    explored=self.explored_history,
+                    path=[],
+                    algorithm_name="Depth-First Search (DFS)",
+                    depth_info=f"Explored: {len(self.explored_history)} nodes"
+                )
+        
+        return None
+    
+    def ucs(self, start, target, visualizer=None):
+        """
+        Uniform Cost Search (UCS)
+        
+        Args:
+            start: Start position (row, col)
+            target: Target position (row, col)
+            visualizer: Visualizer instance for GUI updates
+            
+        Returns:
+            List of positions representing path, or None if not found
+        """
+        self.frontier_history = []
+        self.explored_history = []
+        self.path = []
+        self.dynamic_obstacles = []
+        
+        heap = [(0, start)]
+        parent = {start: None}
+        cost = {start: 0}
+        visited = set()
+        frontier_set = {start}
+        steps = 0
+        
+        while heap:
+            steps += 1
+            
+            # Check for stop flag
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    if visualizer:
+                        visualizer.update(
+                            frontier=list(frontier_set),
+                            explored=self.explored_history,
+                            path=[],
+                            algorithm_name="Uniform Cost Search (UCS)",
+                            depth_info="Stopped by user"
+                        )
+                    return None
+            
+            # Dynamic obstacles
+            if steps % 10 == 0 and visualizer:
+                obstacle = self.grid_env.spawn_dynamic_obstacle(
+                    exclude_positions=[start, target] + list(frontier_set)
+                )
+                if obstacle:
+                    self.dynamic_obstacles.append(obstacle)
+            
+            current_cost, current = heapq.heappop(heap)
+            
+            if current in frontier_set:
+                frontier_set.remove(current)
+            
+            if current in visited:
+                continue
+            
+            visited.add(current)
+            self.explored_history.append(current)
+            
+            if current == target:
+                self.path = self.reconstruct_path(parent, current)
+                if visualizer:
+                    visualizer.update(
+                        frontier=[],
+                        explored=self.explored_history,
+                        path=self.path,
+                        algorithm_name="Uniform Cost Search (UCS)",
+                        depth_info=f"Path Found! Cost: {current_cost:.2f}"
+                    )
+                return self.path
+            
+            neighbors = self.grid_env.get_neighbors(current[0], current[1])
+            for neighbor in neighbors:
+                if neighbor not in visited:
+                    # Calculate move cost (diagonal = 1.414, straight = 1)
+                    row_diff = abs(neighbor[0] - current[0])
+                    col_diff = abs(neighbor[1] - current[1])
+                    
+                    if row_diff == 1 and col_diff == 1:
+                        move_cost = 1.414
+                    else:
+                        move_cost = 1.0
+                    
+                    new_cost = current_cost + move_cost
+                    
+                    if neighbor not in cost or new_cost < cost[neighbor]:
+                        cost[neighbor] = new_cost
+                        parent[neighbor] = current
+                        heapq.heappush(heap, (new_cost, neighbor))
+                        frontier_set.add(neighbor)
+            
+            # Visualization update
+            if visualizer and steps % 2 == 0:
+                visualizer.update(
+                    frontier=list(frontier_set),
+                    explored=self.explored_history,
+                    path=[],
+                    algorithm_name="Uniform Cost Search (UCS)",
+                    depth_info=f"Explored: {len(self.explored_history)} | Cost: {current_cost:.2f}"
+                )
+        
+        return None

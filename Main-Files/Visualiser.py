@@ -285,7 +285,7 @@ class ConfigurableVisualizer:
             'start_col': 0,
             'target_row': 14,
             'target_col': 14,
-            'algorithm': 'DLS',
+            'algorithm': 'BFS',
             'depth_limit': 20,
             'max_depth': 50
         }
@@ -314,10 +314,10 @@ class ConfigurableVisualizer:
                      bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.5))
         
         # Algorithm Selection (Radio buttons)
-        ax_algo = plt.axes([panel_left + 0.02, 0.80, panel_width - 0.04, 0.10])
+        ax_algo = plt.axes([panel_left + 0.02, 0.75, panel_width - 0.04, 0.18])
         ax_algo.set_title('Algorithm Selection', fontsize=10, fontweight='bold', pad=5)
         self.radio_algo = RadioButtons(ax_algo, 
-                                       ('DLS', 'IDDFS', 'Bidirectional'),
+                                       ('BFS', 'DFS', 'UCS', 'DLS', 'IDDFS', 'Bidirectional'),
                                        active=0)
         
         def on_algo_change(label):
@@ -336,25 +336,25 @@ class ConfigurableVisualizer:
         self.radio_algo.on_clicked(on_algo_change)
         
         # Grid Configuration Section
-        ax_grid_title = plt.axes([panel_left, 0.73, panel_width, 0.03])
+        ax_grid_title = plt.axes([panel_left, 0.68, panel_width, 0.03])
         ax_grid_title.axis('off')
         ax_grid_title.text(0.02, 0.5, 'Grid Configuration', 
                           fontsize=15, fontweight='bold', color='darkblue')
         
         # Grid inputs
-        ax_rows = plt.axes([panel_left, 0.69, panel_width, input_height])
+        ax_rows = plt.axes([panel_left, 0.64, panel_width, input_height])
         self.textbox_rows = TextBox(ax_rows, 'Rows (10-30):', initial='15')
         self.textbox_rows.on_submit(lambda text: self.update_config('rows', text))
         
-        ax_cols = plt.axes([panel_left, 0.65, panel_width, input_height])
+        ax_cols = plt.axes([panel_left, 0.60, panel_width, input_height])
         self.textbox_cols = TextBox(ax_cols, 'Cols (10-30):', initial='15')
         self.textbox_cols.on_submit(lambda text: self.update_config('cols', text))
         
-        ax_obs = plt.axes([panel_left, 0.61, panel_width, input_height])
+        ax_obs = plt.axes([panel_left, 0.56, panel_width, input_height])
         self.textbox_obs = TextBox(ax_obs, 'Obstacles (0-0.3):', initial='0.15')
         self.textbox_obs.on_submit(lambda text: self.update_config('obs_prob', text))
         
-        ax_dyn = plt.axes([panel_left, 0.57, panel_width, input_height])
+        ax_dyn = plt.axes([panel_left, 0.52, panel_width, input_height])
         self.textbox_dyn = TextBox(ax_dyn, 'Dynamic (0-0.05):', initial='0.02')
         self.textbox_dyn.on_submit(lambda text: self.update_config('dyn_prob', text))
         
@@ -382,32 +382,32 @@ class ConfigurableVisualizer:
         self.textbox_target_col.on_submit(lambda text: self.update_config('target_col', text))
         
         # Algorithm Parameters Section
-        ax_param_title = plt.axes([panel_left, 0.27, panel_width, 0.03])
+        ax_param_title = plt.axes([panel_left, 0.22, panel_width, 0.03])
         ax_param_title.axis('off')
-        ax_param_title.text(0.02, 0.5, 'Algorithm Parameters', 
-                           fontsize=15, fontweight='bold', color='darkblue')
+        ax_param_title.text(0.02, 0.5, '═══ Algorithm Parameters ═══', 
+                           fontsize=9, fontweight='bold', color='darkblue')
         
         # Algorithm-specific parameters
-        ax_depth = plt.axes([panel_left, 0.23, panel_width, input_height])
+        ax_depth = plt.axes([panel_left, 0.18, panel_width, input_height])
         self.textbox_depth_limit = TextBox(ax_depth, 'Depth Limit (DLS):', initial='20')
         self.textbox_depth_limit.on_submit(lambda text: self.update_config('depth_limit', text))
         
-        ax_max_depth = plt.axes([panel_left, 0.19, panel_width, input_height])
+        ax_max_depth = plt.axes([panel_left, 0.14, panel_width, input_height])
         self.textbox_max_depth = TextBox(ax_max_depth, 'Max Depth (IDDFS):', initial='50')
         self.textbox_max_depth.on_submit(lambda text: self.update_config('max_depth', text))
         self.textbox_max_depth.set_active(False)
         
         # Speed Control Slider
-        ax_speed_title = plt.axes([panel_left, 0.145, panel_width, 0.02])
+        ax_speed_title = plt.axes([panel_left, 0.095, panel_width, 0.02])
         ax_speed_title.axis('off')
         ax_speed_title.text(0.02, 0.5, 'Visualization Speed', 
-                           fontsize=15, fontweight='bold', color='darkgreen')
+                           fontsize=9, fontweight='bold', color='darkgreen')
         
-        ax_speed = plt.axes([panel_left, 0.12, panel_width, 0.02])
+        ax_speed = plt.axes([panel_left, 0.07, panel_width, 0.02])
         self.slider_speed = Slider(ax_speed, '', 0.001, 0.5, 
                                    valinit=0.05, valstep=0.001)
         # Add speed labels
-        ax_speed_labels = plt.axes([panel_left, 0.105, panel_width, 0.01])
+        ax_speed_labels = plt.axes([panel_left, 0.055, panel_width, 0.01])
         ax_speed_labels.axis('off')
         ax_speed_labels.text(0.0, 0.5, 'Fast', fontsize=7, ha='left')
         ax_speed_labels.text(1.0, 0.5, 'Slow', fontsize=7, ha='right')
@@ -495,7 +495,25 @@ class ConfigurableVisualizer:
             result = None
             algorithm_name = ""
             
-            if self.config['algorithm'] == 'DLS':
+            if self.config['algorithm'] == 'BFS':
+                algorithm_name = "Breadth-First Search"
+                result = search.bfs(
+                    start, target, 
+                    self.main_visualizer
+                )
+            elif self.config['algorithm'] == 'DFS':
+                algorithm_name = "Depth-First Search"
+                result = search.dfs(
+                    start, target, 
+                    self.main_visualizer
+                )
+            elif self.config['algorithm'] == 'UCS':
+                algorithm_name = "Uniform Cost Search"
+                result = search.ucs(
+                    start, target, 
+                    self.main_visualizer
+                )
+            elif self.config['algorithm'] == 'DLS':
                 algorithm_name = "Depth-Limited Search"
                 result = search.depth_limited_search(
                     start, target, 
