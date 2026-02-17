@@ -1,25 +1,28 @@
 # AI Pathfinder - Uninformed Search Algorithms Visualizer
 
-An interactive visualization tool for uninformed search algorithms with dynamic obstacle handling and real-time GUI feedback.
+An interactive visualization tool for uninformed search algorithms with real-time GUI feedback and step-by-step animation.
 
 ## 📋 Overview
 
-This project implements and visualizes three uninformed search algorithms:
+This project implements and visualizes six uninformed search algorithms:
+- **Breadth-First Search (BFS)**
+- **Depth-First Search (DFS)**
+- **Uniform-Cost Search (UCS)**
 - **Depth-Limited Search (DLS)**
 - **Iterative Deepening Depth-First Search (IDDFS)**
 - **Bidirectional Search**
 
-The application features an interactive matplotlib-based GUI that allows users to watch algorithms explore the search space in real-time with dynamic obstacle spawning.
+The application features an interactive matplotlib-based GUI that allows users to watch algorithms explore the search space in real-time with step-by-step visualization.
 
 ## ✨ Features
 
-- **Interactive GUI Visualization**: Real-time visualization with pause/resume controls
-- **Dynamic Obstacles**: Obstacles spawn during search execution
-- **8-Directional Movement**: Support for all diagonal movements
-- **Speed Control**: Adjust visualization speed on-the-fly
-- **Algorithm Statistics**: Display nodes explored, path length, and execution time
-- **Color-Coded Grid**: Easy-to-understand visual representation
-- **User-Defined Configuration**: Customize grid size, start/target positions, and depth limits
+- **Interactive GUI Visualization**: Real-time visualization with pause/resume controls and speed adjustment
+- **Step-by-Step Animation**: Watch how each algorithm explores the grid node by node
+- **6-Directional Movement**: Clockwise movement pattern with specific diagonals (Bottom-Right and Top-Left only)
+- **Visual Distinction**: Clear color-coding for frontier nodes, explored nodes, and final path
+- **User-Defined Configuration**: Customize grid size, start/target positions, obstacle density, and algorithm parameters
+- **Multiple Algorithms**: Compare behavior of 6 different uninformed search algorithms
+- **Algorithm Statistics**: Display nodes explored, path length, and execution details
 
 ## 🚀 Installation
 
@@ -50,53 +53,86 @@ python Main-Files/Main.py
 
 ### Using the Interface
 
-1. **Select Algorithm**: Choose from DLS, IDDFS, or Bidirectional Search
-2. **Configure Grid**: Set grid dimensions and obstacle density
-3. **Set Positions**: Define start and target positions
-4. **Set Parameters**: Configure depth limits (for DLS) or visualization speed
-5. **Watch Visualization**: Observe the algorithm in action
-6. **Control Playback**: Use Pause/Resume and speed adjustment buttons
+**GUI Mode (Recommended):**
+1. **Select Algorithm**: Choose from BFS, DFS, UCS, DLS, IDDFS, or Bidirectional Search
+2. **Configure Grid**: Set grid dimensions (10-30) and obstacle density (0-0.3)
+3. **Set Positions**: Define start and goal positions
+4. **Set Parameters**: Configure depth limits for DLS/IDDFS if needed
+5. **Adjust Speed**: Use the slider to control visualization speed (fast to slow)
+6. **Start Search**: Click the green "Start" button to run the algorithm
+7. **Watch Visualization**: Observe step-by-step exploration with color-coded cells
+8. **View Results**: See the final path and statistics
+
+**Terminal Mode:**
+1. Select algorithm from menu (1-6)
+2. Configure grid parameters
+3. Set start and target positions
+4. Watch the animated visualization
 
 ### Example Session
 
 ```
 Select Algorithm:
+1. Breadth-First Search (BFS)
+2. Depth-First Search (DFS)
+3. Uniform-Cost Search (UCS)
 4. Depth-Limited Search (DLS)
 5. Iterative Deepening DFS (IDDFS)
 6. Bidirectional Search
 0. Exit
 
-Enter your choice: 5
+Enter your choice: 1
 
 Grid Configuration
-Enter number of rows (5-30): 15
-Enter number of columns (5-30): 15
-Enter obstacle probability (0.0-0.5): 0.2
+Enter number of rows (10-30): 15
+Enter number of columns (10-30): 15
+Enter obstacle probability (0.0-0.3): 0.15
 
 Enter start position (row col): 0 0
 Enter target position (row col): 14 14
 
-Visualization speed (0.01-1.0 seconds): 0.05
+Visualization speed (fast/medium/slow): medium
 ```
 
 ## 🎯 Algorithms
 
-### 1. Depth-Limited Search (DLS)
+### 1. Breadth-First Search (BFS)
+- **Description**: Explores nodes level by level using a queue
+- **Time Complexity**: O(b^d) where b is branching factor, d is solution depth
+- **Space Complexity**: O(b^d)
+- **Complete**: Yes (in finite spaces)
+- **Optimal**: Yes (for uniform step costs)
+
+### 2. Depth-First Search (DFS)
+- **Description**: Explores as far as possible along each branch using a stack
+- **Time Complexity**: O(b^m) where m is maximum depth
+- **Space Complexity**: O(bm)
+- **Complete**: No (can get stuck in infinite loops)
+- **Optimal**: No
+
+### 3. Uniform-Cost Search (UCS)
+- **Description**: Explores nodes in order of increasing path cost
+- **Time Complexity**: O(b^(1+⌊C*/ε⌋)) where C* is optimal cost
+- **Space Complexity**: O(b^(1+⌊C*/ε⌋))
+- **Complete**: Yes (if step costs > 0)
+- **Optimal**: Yes
+
+### 4. Depth-Limited Search (DLS)
 - **Description**: Explores paths up to a specified depth limit
-- **Time Complexity**: O(b^l) where b is branching factor, l is depth limit
+- **Time Complexity**: O(b^l) where l is depth limit
 - **Space Complexity**: O(bl)
 - **Complete**: No (may miss solution beyond depth limit)
 - **Optimal**: No
 
-### 2. Iterative Deepening DFS (IDDFS)
+### 5. Iterative Deepening DFS (IDDFS)
 - **Description**: Repeatedly applies DLS with increasing depth limits
 - **Time Complexity**: O(b^d) where d is solution depth
 - **Space Complexity**: O(bd)
 - **Complete**: Yes (in finite spaces)
 - **Optimal**: Yes (for uniform step costs)
 
-### 3. Bidirectional Search
-- **Description**: Searches simultaneously from start and target
+### 6. Bidirectional Search
+- **Description**: Searches simultaneously from start and target until they meet
 - **Time Complexity**: O(b^(d/2))
 - **Space Complexity**: O(b^(d/2))
 - **Complete**: Yes
@@ -104,11 +140,14 @@ Visualization speed (0.01-1.0 seconds): 0.05
 
 ## 📊 Performance Comparison
 
-| Algorithm | Time Complexity | Space Complexity | Memory Efficient | Optimal |
-|-----------|----------------|------------------|------------------|---------|
-| DLS | O(b^l) | O(bl) | ✅ | ❌ |
-| IDDFS | O(b^d) | O(bd) | ✅ | ✅ |
-| Bidirectional | O(b^(d/2)) | O(b^(d/2)) | ❌ | ✅ |
+| Algorithm | Time Complexity | Space Complexity | Memory Efficient | Optimal | Complete |
+|-----------|----------------|------------------|------------------|---------|----------|
+| BFS | O(b^d) | O(b^d) | ❌ | ✅ | ✅ |
+| DFS | O(b^m) | O(bm) | ✅ | ❌ | ❌ |
+| UCS | O(b^(1+⌊C*/ε⌋)) | O(b^(1+⌊C*/ε⌋)) | ❌ | ✅ | ✅ |
+| DLS | O(b^l) | O(bl) | ✅ | ❌ | ❌ |
+| IDDFS | O(b^d) | O(bd) | ✅ | ✅ | ✅ |
+| Bidirectional | O(b^(d/2)) | O(b^(d/2)) | ❌ | ✅ | ✅ |
 
 ## 📁 Project Structure
 
@@ -129,35 +168,46 @@ AI-Path-Finder/
 ## 🎨 Color Legend
 
 - **White**: Empty cell
-- **Dark Gray**: Obstacle
-- **Blue**: Start position
-- **Green**: Target position
-- **Orange**: Frontier (being explored)
-- **Light Blue**: Explored nodes
-- **Yellow**: Final path
+- **Dark Gray**: Static obstacle
+- **Blue (S)**: Start position
+- **Green (T)**: Target/Goal position
+- **Orange**: Frontier nodes (in queue/stack, waiting to be explored)
+- **Red**: Explored nodes (already visited)
+- **Purple**: Final path from Start to Target
 
 ## 🛠️ Technical Details
 
 ### Grid Environment
-- Support for 8-directional movement (including diagonals)
-- Dynamic obstacle spawning with configurable probability
-- Neighbor generation in clockwise order starting from top
+- Support for 6-directional movement (specific diagonals only)
+- Static obstacles with configurable probability
+- Neighbor generation in strict clockwise order
 
-### Movement Pattern
+### Movement Pattern (Strict Clockwise Order)
+The algorithm explores neighbors in this specific order:
 ```
-7  0  1
- ↖ ↑ ↗
-6 ← • → 2
- ↙ ↓ ↘
-5  4  3
+6  1  X
+ ↖ ↑  
+5 ← • → 2
+    ↓ ↘
+X  3  4
 ```
+**Order:**
+1. Up (-1, 0)
+2. Right (0, 1)
+3. Bottom (1, 0)
+4. Bottom-Right (1, 1) - Diagonal
+5. Left (0, -1)
+6. Top-Left (-1, -1) - Diagonal
+
+**Note:** Top-Right and Bottom-Left diagonals are NOT explored as per task requirements.
 
 ### Visualization Features
-- Real-time frontier and explored set updates
-- Pause/Resume functionality
-- Speed adjustment (Faster/Slower buttons)
-- Algorithm statistics display
-- Legend for easy interpretation
+- **Real-time Updates**: Grid updates after each step showing frontier and explored nodes
+- **Step-by-Step Animation**: Configurable delay between steps (0.001s to 0.5s)
+- **Color-Coded Cells**: Easy distinction between different node types
+- **Interactive Controls**: Pause/Resume, Speed adjustment, Start/Stop/Reset buttons
+- **Algorithm Statistics**: Live updates of explored node count, path length, and current state
+- **Final Path Highlighting**: Clear visualization of the solution path
 
 ## 🐛 Troubleshooting
 

@@ -44,12 +44,12 @@ git commit -m "feat: Add project dependencies and requirements
 ### Commit 2: Grid Environment Implementation
 ```bash
 git add grid_environment.py
-git commit -m "feat: Implement grid environment with dynamic obstacles
+git commit -m "feat: Implement grid environment with static obstacles
 
 - Create GridEnvironment class for grid management
-- Add support for 8-directional movement (all diagonals)
-- Implement dynamic obstacle spawning system
-- Add neighbor generation following clockwise order
+- Add support for 6-directional movement (specific diagonals)
+- Implement static obstacle generation
+- Add neighbor generation following strict clockwise order
 - Include validation for walkable cells"
 ```
 
@@ -61,8 +61,8 @@ git commit -m "feat: Implement Depth-Limited Search (DLS) algorithm
 - Add recursive DLS implementation
 - Support depth limiting to prevent infinite search
 - Integrate visualization updates during search
-- Handle dynamic obstacles during runtime
-- Track frontier and explored nodes history"
+- Track frontier and explored nodes history
+- Handle stop flag for user interruption"
 ```
 
 ### Commit 4: Search Algorithms - IDDFS
@@ -146,9 +146,9 @@ git commit -m "fix: Resolve visualization timing and edge cases
 
 - Fix pause button state management
 - Handle edge case when no path exists
-- Improve dynamic obstacle spawn logic
 - Optimize visualization refresh rate
-- Add error handling for invalid inputs"
+- Add error handling for invalid inputs
+- Improve algorithm termination handling"
 ```
 
 ### Commit 11: Performance Optimization

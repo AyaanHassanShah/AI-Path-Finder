@@ -17,7 +17,7 @@ def print_banner():
     ║           AI PATHFINDER VISUALIZER                       ║
     ║         Uninformed Search Algorithms                     ║
     ║                                                          ║
-    ║  Algorithms: DLS, IDDFS, Bidirectional Search            ║
+    ║  Algorithms: BFS, DFS, UCS, DLS, IDDFS, Bidirectional    ║
     ║                                                          ║
     ╚══════════════════════════════════════════════════════════╝
     """
@@ -28,7 +28,7 @@ def main_gui():
     print("\nLaunching GUI Interface...")
     print("="*60)
     print("Use the configuration panel on the right to:")
-    print("  1. Select algorithm (DLS, IDDFS, or Bidirectional)")
+    print("  1. Select algorithm (BFS, DFS, UCS, DLS, IDDFS, or Bidirectional)")
     print("  2. Configure grid size and obstacles")
     print("  3. Set start and goal positions")
     print("  4. Click 'Start Search' to run")
@@ -51,8 +51,8 @@ def main_terminal():
             sys.exit(0)
         
         # Setup grid
-        rows, cols, obs_prob, dyn_prob = setup_grid()
-        grid_env = GridEnvironment(rows, cols, obs_prob, dyn_prob)
+        rows, cols, obs_prob = setup_grid()
+        grid_env = GridEnvironment(rows, cols, obs_prob)
         
         # Set start and target
         set_start_target(grid_env)
@@ -83,6 +83,9 @@ def get_user_choice():
     print("\n" + "="*60)
     print("Select Algorithm:")
     print("="*60)
+    print("1. Breadth-First Search (BFS)")
+    print("2. Depth-First Search (DFS)")
+    print("3. Uniform-Cost Search (UCS)")
     print("4. Depth-Limited Search (DLS)")
     print("5. Iterative Deepening DFS (IDDFS)")
     print("6. Bidirectional Search")
@@ -92,10 +95,10 @@ def get_user_choice():
     while True:
         try:
             choice = int(input("\nEnter your choice (0-6): "))
-            if choice in [0, 4, 5, 6]:
+            if choice in [0, 1, 2, 3, 4, 5, 6]:
                 return choice
             else:
-                print("Invalid choice! Please select 4, 5, 6, or 0.")
+                print("Invalid choice! Please select 1-6 or 0.")
         except ValueError:
             print("Invalid input! Please enter a number.")
 
@@ -130,19 +133,7 @@ def setup_grid():
             obs_prob = 0.15
             break
     
-    # Dynamic obstacle probability
-    while True:
-        try:
-            dyn_prob = float(input("Dynamic obstacle probability (0.0-0.05, default 0.02): ") or "0.02")
-            if 0.0 <= dyn_prob <= 0.05:
-                break
-            print("Please enter a value between 0.0 and 0.05.")
-        except ValueError:
-            print("Invalid input! Using default 0.02.")
-            dyn_prob = 0.02
-            break
-    
-    return rows, cols, obs_prob, dyn_prob
+    return rows, cols, obs_prob
 
 def set_start_target(grid_env):
     """Set start and target positions"""
@@ -200,7 +191,19 @@ def run_algorithm(choice, grid_env, visualizer):
     algorithm_name = ""
     
     try:
-        if choice == 4:  # DLS
+        if choice == 1:  # BFS
+            algorithm_name = "Breadth-First Search (BFS)"
+            result = search.bfs(start, target, visualizer)
+        
+        elif choice == 2:  # DFS
+            algorithm_name = "Depth-First Search (DFS)"
+            result = search.dfs(start, target, visualizer)
+        
+        elif choice == 3:  # UCS
+            algorithm_name = "Uniform-Cost Search (UCS)"
+            result = search.ucs(start, target, visualizer)
+        
+        elif choice == 4:  # DLS
             depth_limit = int(input("Enter depth limit (default 20): ") or "20")
             algorithm_name = "Depth-Limited Search (DLS)"
             result = search.depth_limited_search(start, target, depth_limit, visualizer)
@@ -217,7 +220,7 @@ def run_algorithm(choice, grid_env, visualizer):
         # Show final result
         stats = {
             'explored': search.explored_history,
-            'info': f'Dynamic obstacles: {len(search.dynamic_obstacles)}'
+            'info': ''
         }
         visualizer.show_final_result(result, algorithm_name, stats)
         
@@ -229,7 +232,6 @@ def run_algorithm(choice, grid_env, visualizer):
             print(f"✓ Path found!")
             print(f"  Path length: {len(result)}")
             print(f"  Nodes explored: {len(search.explored_history)}")
-            print(f"  Dynamic obstacles spawned: {len(search.dynamic_obstacles)}")
         else:
             print("✗ No path found!")
             print(f"  Nodes explored: {len(search.explored_history)}")

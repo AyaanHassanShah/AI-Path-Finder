@@ -1,13 +1,13 @@
 """
 Grid Environment Module
-Handles grid creation, obstacles, and dynamic obstacle spawning
+Handles grid creation and obstacles
 """
 
 import random
 import numpy as np
 
 class GridEnvironment:
-    def __init__(self, rows=10, cols=10, obstacle_probability=0.15, dynamic_obstacle_prob=0.02):
+    def __init__(self, rows=10, cols=10, obstacle_probability=0.15):
         """
         Initialize grid environment
         
@@ -15,11 +15,9 @@ class GridEnvironment:
             rows: Number of rows in grid
             cols: Number of columns in grid
             obstacle_probability: Probability of static obstacles
-            dynamic_obstacle_prob: Probability of dynamic obstacles spawning per step
         """
         self.rows = rows
         self.cols = cols
-        self.dynamic_obstacle_prob = dynamic_obstacle_prob
         
         # 0 = empty, 1 = obstacle, 2 = start, 3 = target
         self.grid = np.zeros((rows, cols), dtype=int)
@@ -60,47 +58,20 @@ class GridEnvironment:
             return False
         return self.grid[row][col] != 1
     
-    def spawn_dynamic_obstacle(self, exclude_positions=None):
-        """
-        Randomly spawn a dynamic obstacle
-        
-        Args:
-            exclude_positions: List of positions to exclude from obstacle spawn
-            
-        Returns:
-            Tuple (row, col) if obstacle spawned, None otherwise
-        """
-        if random.random() < self.dynamic_obstacle_prob:
-            # Find empty positions
-            empty_positions = []
-            for i in range(self.rows):
-                for j in range(self.cols):
-                    pos = (i, j)
-                    if self.grid[i][j] == 0:
-                        if exclude_positions is None or pos not in exclude_positions:
-                            empty_positions.append(pos)
-            
-            if empty_positions:
-                obstacle_pos = random.choice(empty_positions)
-                self.grid[obstacle_pos[0]][obstacle_pos[1]] = 1
-                return obstacle_pos
-        return None
-    
     def get_neighbors(self, row, col):
         """
-        Get valid neighbors in clockwise order with all diagonals
-        Order: Up, Right, Down, Bottom-Right, Left, Top-Left, Top-Right, Bottom-Left
+        Get valid neighbors in strict clockwise order with specific diagonals
+        Order: Up, Right, Bottom, Bottom-Right (diagonal), Left, Top-Left (diagonal)
+        Note: Does NOT include Top-Right or Bottom-Left diagonals
         """
-        # All 8 directions including all diagonals
+        # 6 directions as per task requirement
         directions = [
             (-1, 0),   # Up
             (0, 1),    # Right
-            (1, 0),    # Down
+            (1, 0),    # Bottom
             (1, 1),    # Bottom-Right (diagonal)
             (0, -1),   # Left
-            (-1, -1),  # Top-Left (diagonal)
-            (-1, 1),   # Top-Right (diagonal)
-            (1, -1)    # Bottom-Left (diagonal)
+            (-1, -1)   # Top-Left (diagonal)
         ]
         
         neighbors = []

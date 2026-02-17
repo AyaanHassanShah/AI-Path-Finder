@@ -11,7 +11,6 @@
 - **UCS**: Cost-aware pathfinding with priority queue, optimal for weighted graphs
 - All three algorithms respect stop flag and speed control
 - Real-time visualization of frontier and explored nodes
-- Dynamic obstacle handling during search
 
 ## 2. Speed Control Slider ⚡
 - **Location**: Configuration panel in the GUI (right side)

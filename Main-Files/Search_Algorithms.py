@@ -18,7 +18,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
     def depth_limited_search(self, start, target, limit, visualizer=None):
         """
@@ -36,7 +35,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         def dls_recursive(node, depth, path, explored):
             """Recursive DLS helper"""
@@ -64,14 +62,6 @@ class SearchAlgorithms:
                     algorithm_name="Depth-Limited Search (DLS)",
                     depth_info=f"Current Depth: {depth}/{limit}"
                 )
-                
-                # Check for dynamic obstacles
-                obstacle = self.grid_env.spawn_dynamic_obstacle(exclude_positions=[start, target])
-                if obstacle:
-                    self.dynamic_obstacles.append(obstacle)
-                    # If obstacle blocks the path, need to handle it
-                    if obstacle in path:
-                        return None
             
             # Get neighbors
             neighbors = self.grid_env.get_neighbors(node[0], node[1])
@@ -131,7 +121,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         for depth_limit in range(max_depth):
             # Check for stop flag before each iteration
@@ -188,7 +177,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         # Forward search from start
         frontier_forward = deque([start])
@@ -242,13 +230,6 @@ class SearchAlgorithms:
                         algorithm_name="Bidirectional Search",
                         depth_info=f"Forward: {len(explored_forward)} | Backward: {len(explored_backward)}"
                     )
-                    
-                    # Dynamic obstacles
-                    obstacle = self.grid_env.spawn_dynamic_obstacle(
-                        exclude_positions=[start, target] + list(frontier_forward) + list(frontier_backward)
-                    )
-                    if obstacle:
-                        self.dynamic_obstacles.append(obstacle)
             
             # Backward step
             if frontier_backward:
@@ -312,13 +293,12 @@ class SearchAlgorithms:
         
         return None
     
-    def reconstruct_path(self, came_from, start, target):
+    def reconstruct_path(self, came_from, target):
         """
         Reconstruct path from came_from dictionary
         
         Args:
             came_from: Dictionary mapping node -> parent node
-            start: Start position
             target: Target position
             
         Returns:
@@ -349,7 +329,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         queue = deque([start])
         parent = {start: None}
@@ -371,14 +350,6 @@ class SearchAlgorithms:
                             depth_info="Stopped by user"
                         )
                     return None
-            
-            # Dynamic obstacles
-            if steps % 10 == 0 and visualizer:
-                obstacle = self.grid_env.spawn_dynamic_obstacle(
-                    exclude_positions=[start, target] + list(queue)
-                )
-                if obstacle:
-                    self.dynamic_obstacles.append(obstacle)
             
             current = queue.popleft()
             self.explored_history.append(current)
@@ -429,7 +400,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         stack = [start]
         parent = {start: None}
@@ -452,14 +422,6 @@ class SearchAlgorithms:
                             depth_info="Stopped by user"
                         )
                     return None
-            
-            # Dynamic obstacles
-            if steps % 10 == 0 and visualizer:
-                obstacle = self.grid_env.spawn_dynamic_obstacle(
-                    exclude_positions=[start, target] + stack
-                )
-                if obstacle:
-                    self.dynamic_obstacles.append(obstacle)
             
             current = stack.pop()
             
@@ -517,7 +479,6 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
-        self.dynamic_obstacles = []
         
         heap = [(0, start)]
         parent = {start: None}
@@ -541,14 +502,6 @@ class SearchAlgorithms:
                             depth_info="Stopped by user"
                         )
                     return None
-            
-            # Dynamic obstacles
-            if steps % 10 == 0 and visualizer:
-                obstacle = self.grid_env.spawn_dynamic_obstacle(
-                    exclude_positions=[start, target] + list(frontier_set)
-                )
-                if obstacle:
-                    self.dynamic_obstacles.append(obstacle)
             
             current_cost, current = heapq.heappop(heap)
             

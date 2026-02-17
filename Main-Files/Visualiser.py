@@ -30,8 +30,7 @@ class PathfindingVisualizer:
             'target': '#2ECC71',     # Green
             'frontier': '#F39C12',   # Orange
             'explored': '#E74C3C',   # Red
-            'path': '#9B59B6',       # Purple
-            'dynamic_obstacle': '#E67E22'  # Dark orange
+            'path': '#9B59B6'        # Purple
         }
         
         # Setup figure
@@ -280,7 +279,6 @@ class ConfigurableVisualizer:
             'rows': 15,
             'cols': 15,
             'obs_prob': 0.15,
-            'dyn_prob': 0.02,
             'start_row': 0,
             'start_col': 0,
             'target_row': 14,
@@ -353,60 +351,56 @@ class ConfigurableVisualizer:
         self.textbox_obs = TextBox(ax_obs, 'Obstacles (0-0.3):', initial='0.15')
         self.textbox_obs.on_submit(lambda text: self.update_config('obs_prob', text))
         
-        ax_dyn = plt.axes([panel_left, 0.545, panel_width, input_height])
-        self.textbox_dyn = TextBox(ax_dyn, 'Dynamic (0-0.05):', initial='0.02')
-        self.textbox_dyn.on_submit(lambda text: self.update_config('dyn_prob', text))
-        
         # Start/Goal Configuration Section
-        ax_pos_title = plt.axes([panel_left, 0.50, panel_width, 0.03])
+        ax_pos_title = plt.axes([panel_left, 0.54, panel_width, 0.03])
         ax_pos_title.axis('off')
         ax_pos_title.text(0.02, 0.5, 'Start & Goal Positions', 
                          fontsize=15, fontweight='bold', color='darkblue')
         
         # Position inputs
-        ax_start_row = plt.axes([panel_left, 0.46, panel_width, input_height])
+        ax_start_row = plt.axes([panel_left, 0.50, panel_width, input_height])
         self.textbox_start_row = TextBox(ax_start_row, 'Start Row:', initial='0')
         self.textbox_start_row.on_submit(lambda text: self.update_config('start_row', text))
         
-        ax_start_col = plt.axes([panel_left, 0.425, panel_width, input_height])
+        ax_start_col = plt.axes([panel_left, 0.465, panel_width, input_height])
         self.textbox_start_col = TextBox(ax_start_col, 'Start Col:', initial='0')
         self.textbox_start_col.on_submit(lambda text: self.update_config('start_col', text))
         
-        ax_target_row = plt.axes([panel_left, 0.39, panel_width, input_height])
+        ax_target_row = plt.axes([panel_left, 0.43, panel_width, input_height])
         self.textbox_target_row = TextBox(ax_target_row, 'Goal Row:', initial='14')
         self.textbox_target_row.on_submit(lambda text: self.update_config('target_row', text))
         
-        ax_target_col = plt.axes([panel_left, 0.355, panel_width, input_height])
+        ax_target_col = plt.axes([panel_left, 0.395, panel_width, input_height])
         self.textbox_target_col = TextBox(ax_target_col, 'Goal Col:', initial='14')
         self.textbox_target_col.on_submit(lambda text: self.update_config('target_col', text))
         
         # Algorithm Parameters Section
-        ax_param_title = plt.axes([panel_left, 0.31, panel_width, 0.03])
+        ax_param_title = plt.axes([panel_left, 0.35, panel_width, 0.03])
         ax_param_title.axis('off')
         ax_param_title.text(0.02, 0.5, 'Algorithm Parameters', 
                            fontsize=15, fontweight='bold', color='darkblue')
         
         # Algorithm-specific parameters
-        ax_depth = plt.axes([panel_left, 0.27, panel_width, input_height])
+        ax_depth = plt.axes([panel_left, 0.31, panel_width, input_height])
         self.textbox_depth_limit = TextBox(ax_depth, 'Depth Limit (DLS):', initial='20')
         self.textbox_depth_limit.on_submit(lambda text: self.update_config('depth_limit', text))
         
-        ax_max_depth = plt.axes([panel_left, 0.235, panel_width, input_height])
+        ax_max_depth = plt.axes([panel_left, 0.275, panel_width, input_height])
         self.textbox_max_depth = TextBox(ax_max_depth, 'Max Depth (IDDFS):', initial='50')
         self.textbox_max_depth.on_submit(lambda text: self.update_config('max_depth', text))
         self.textbox_max_depth.set_active(False)
         
         # Speed Control Slider
-        ax_speed_title = plt.axes([panel_left, 0.19, panel_width, 0.03])
+        ax_speed_title = plt.axes([panel_left, 0.23, panel_width, 0.03])
         ax_speed_title.axis('off')
         ax_speed_title.text(0.02, 0.5, 'Visualization Speed', 
                            fontsize=15, fontweight='bold', color='darkgreen')
         
-        ax_speed = plt.axes([panel_left, 0.155, panel_width, 0.02])
+        ax_speed = plt.axes([panel_left, 0.195, panel_width, 0.02])
         self.slider_speed = Slider(ax_speed, '', 0.001, 0.5, 
                                    valinit=0.05, valstep=0.001)
         # Add speed labels
-        ax_speed_labels = plt.axes([panel_left, 0.135, panel_width, 0.015])
+        ax_speed_labels = plt.axes([panel_left, 0.175, panel_width, 0.015])
         ax_speed_labels.axis('off')
         ax_speed_labels.text(0.0, 0.5, 'Fast', fontsize=8, ha='left')
         ax_speed_labels.text(1.0, 0.5, 'Slow', fontsize=8, ha='right')
@@ -448,7 +442,7 @@ class ConfigurableVisualizer:
                 self.config[key] = int(value)
             elif key in ['start_row', 'start_col', 'target_row', 'target_col']:
                 self.config[key] = int(value)
-            elif key in ['obs_prob', 'dyn_prob']:
+            elif key in ['obs_prob']:
                 self.config[key] = float(value)
             print(f"Updated {key} = {self.config[key]}")
         except ValueError:
@@ -475,8 +469,7 @@ class ConfigurableVisualizer:
             self.grid_env = GridEnvironment(
                 self.config['rows'],
                 self.config['cols'],
-                self.config['obs_prob'],
-                self.config['dyn_prob']
+                self.config['obs_prob']
             )
             
             # Set start and target
@@ -536,7 +529,7 @@ class ConfigurableVisualizer:
             # Show final result
             stats = {
                 'explored': search.explored_history,
-                'info': f'Dynamic obstacles: {len(search.dynamic_obstacles)}'
+                'info': ''
             }
             self.main_visualizer.show_final_result(result, algorithm_name, stats)
             
@@ -625,8 +618,7 @@ class MainAreaVisualizer:
             'target': '#2ECC71',
             'frontier': '#F39C12',
             'explored': '#E74C3C',
-            'path': '#9B59B6',
-            'dynamic_obstacle': '#E67E22'
+            'path': '#9B59B6'
         }
     
     def draw_cell(self, row, col, color, alpha=1.0):
