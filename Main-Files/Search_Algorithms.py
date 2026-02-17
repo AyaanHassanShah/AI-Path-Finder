@@ -39,6 +39,11 @@ class SearchAlgorithms:
         
         def dls_recursive(node, depth, path, explored):
             """Recursive DLS helper"""
+            # Check for stop flag
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    return 'STOPPED'
+            
             if depth > limit:
                 return None
             
@@ -74,6 +79,8 @@ class SearchAlgorithms:
                 if neighbor not in explored:
                     new_path = path + [neighbor]
                     result = dls_recursive(neighbor, depth + 1, new_path, explored)
+                    if result == 'STOPPED':
+                        return 'STOPPED'
                     if result is not None:
                         return result
             
@@ -81,6 +88,18 @@ class SearchAlgorithms:
         
         explored = set()
         result = dls_recursive(start, 0, [start], explored)
+        
+        # Check if stopped
+        if result == 'STOPPED':
+            if visualizer:
+                visualizer.update(
+                    frontier=[],
+                    explored=list(explored),
+                    path=[],
+                    algorithm_name="Depth-Limited Search (DLS)",
+                    depth_info="Stopped by user"
+                )
+            return None
         
         if result:
             self.path = result
@@ -114,6 +133,19 @@ class SearchAlgorithms:
         self.dynamic_obstacles = []
         
         for depth_limit in range(max_depth):
+            # Check for stop flag before each iteration
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    if visualizer:
+                        visualizer.update(
+                            frontier=[],
+                            explored=self.explored_history,
+                            path=[],
+                            algorithm_name="Iterative Deepening DFS (IDDFS)",
+                            depth_info="Stopped by user"
+                        )
+                    return None
+            
             result = self.depth_limited_search(start, target, depth_limit, visualizer)
             
             if result is not None:
@@ -168,6 +200,19 @@ class SearchAlgorithms:
         meeting_point = None
         
         while frontier_forward and frontier_backward:
+            # Check for stop flag
+            if visualizer and hasattr(visualizer, 'stop_flag_callback'):
+                if visualizer.stop_flag_callback and visualizer.stop_flag_callback():
+                    if visualizer:
+                        visualizer.update(
+                            frontier=[],
+                            explored=self.explored_history,
+                            path=[],
+                            algorithm_name="Bidirectional Search",
+                            depth_info="Stopped by user"
+                        )
+                    return None
+            
             # Forward step
             if frontier_forward:
                 current_forward = frontier_forward.popleft()

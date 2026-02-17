@@ -6,7 +6,7 @@ Interactive matplotlib-based GUI for pathfinding visualization
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from matplotlib.animation import FuncAnimation
-from matplotlib.widgets import Button, TextBox, RadioButtons
+from matplotlib.widgets import Button, TextBox, RadioButtons, Slider
 import numpy as np
 import time
 
@@ -293,6 +293,8 @@ class ConfigurableVisualizer:
         self.grid_env = None
         self.visualizer = None
         self.running = False
+        self.stop_flag = False
+        self.speed_delay = 0.05  # Default delay in seconds
         
         plt.ion()
         plt.show()
@@ -395,20 +397,47 @@ class ConfigurableVisualizer:
         self.textbox_max_depth.on_submit(lambda text: self.update_config('max_depth', text))
         self.textbox_max_depth.set_active(False)
         
-        # Action Buttons
-        button_width = (panel_width - 0.01) / 2
-        ax_start = plt.axes([panel_left, 0.10, button_width, 0.05])
-        self.btn_start = Button(ax_start, 'Start Search', color='lightgreen', hovercolor='green')
+        # Speed Control Slider
+        ax_speed_title = plt.axes([panel_left, 0.145, panel_width, 0.02])
+        ax_speed_title.axis('off')
+        ax_speed_title.text(0.02, 0.5, 'Visualization Speed', 
+                           fontsize=9, fontweight='bold', color='darkgreen')
+        
+        ax_speed = plt.axes([panel_left, 0.12, panel_width, 0.02])
+        self.slider_speed = Slider(ax_speed, '', 0.001, 0.5, 
+                                   valinit=0.05, valstep=0.001)
+        # Add speed labels
+        ax_speed_labels = plt.axes([panel_left, 0.105, panel_width, 0.01])
+        ax_speed_labels.axis('off')
+        ax_speed_labels.text(0.0, 0.5, 'Fast', fontsize=7, ha='left')
+        ax_speed_labels.text(1.0, 0.5, 'Slow', fontsize=7, ha='right')
+        
+        def on_speed_change(val):
+            self.speed_delay = val
+            if hasattr(self, 'main_visualizer') and self.main_visualizer:
+                self.main_visualizer.delay = val
+        
+        self.slider_speed.on_changed(on_speed_change)
+        
+        # Action Buttons (3 buttons now)
+        button_width = (panel_width - 0.02) / 3
+        ax_start = plt.axes([panel_left, 0.06, button_width, 0.04])
+        self.btn_start = Button(ax_start, 'Start', color='lightgreen', hovercolor='green')
         self.btn_start.on_clicked(self.on_start_clicked)
         
-        ax_reset = plt.axes([panel_left + button_width + 0.01, 0.10, button_width, 0.05])
+        ax_stop = plt.axes([panel_left + button_width + 0.01, 0.06, button_width, 0.04])
+        self.btn_stop = Button(ax_stop, 'Stop', color='orange', hovercolor='darkorange')
+        self.btn_stop.on_clicked(self.on_stop_clicked)
+        self.btn_stop.active = False  # Disabled initially
+        
+        ax_reset = plt.axes([panel_left + 2 * (button_width + 0.01), 0.06, button_width, 0.04])
         self.btn_reset = Button(ax_reset, 'Reset', color='lightcoral', hovercolor='red')
         self.btn_reset.on_clicked(self.on_reset_clicked)
         
         # Info box at bottom
-        ax_info = plt.axes([panel_left, 0.02, panel_width, 0.06])
+        ax_info = plt.axes([panel_left, 0.01, panel_width, 0.04])
         ax_info.axis('off')
-        info_text = 'Configure parameters above\nand click "Start Search" to begin'
+        info_text = 'Configure parameters and click "Start"'
         ax_info.text(0.5, 0.5, info_text, 
                     ha='center', va='center', fontsize=8, style='italic',
                     bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.7))
@@ -433,8 +462,10 @@ class ConfigurableVisualizer:
             return
         
         self.running = True
+        self.stop_flag = False
         self.btn_start.label.set_text('Running...')
         self.btn_start.color = 'gray'
+        self.btn_stop.active = True  # Enable stop button
         
         # Initialize grid environment
         from Grid_Environment import GridEnvironment
@@ -507,8 +538,10 @@ class ConfigurableVisualizer:
             traceback.print_exc()
         finally:
             self.running = False
-            self.btn_start.label.set_text('Start Search')
+            self.stop_flag = False
+            self.btn_start.label.set_text('Start')
             self.btn_start.color = 'lightgreen'
+            self.btn_stop.active = False  # Disable stop button
     
     def setup_main_visualizer(self):
         """Setup the main visualization area"""
@@ -529,17 +562,27 @@ class ConfigurableVisualizer:
         self.ax_main.set_title("Pathfinding Visualization", fontsize=14, fontweight='bold')
         
         # Create a custom visualizer for this main axis
-        self.main_visualizer = MainAreaVisualizer(self.grid_env, self.ax_main, self.fig)
+        self.main_visualizer = MainAreaVisualizer(self.grid_env, self.ax_main, self.fig, 
+                                                  delay=self.speed_delay, 
+                                                  stop_flag_callback=lambda: self.stop_flag)
+    
+    def on_stop_clicked(self, event):
+        """Handle stop button click"""
+        if self.running:
+            self.stop_flag = True
+            print("\n⚠️ Stopping algorithm...")
+            self.btn_start.label.set_text('Stopping...')
+            self.btn_start.color = 'yellow'
     
     def on_reset_clicked(self, event):
         """Handle reset button click"""
         self.ax_main.clear()
-        self.ax_main.text(0.5, 0.5, 'Configure and click "Start Search"',
+        self.ax_main.text(0.5, 0.5, 'Configure and click "Start"',
                          ha='center', va='center', fontsize=12,
                          transform=self.ax_main.transAxes)
         self.ax_main.axis('off')
         self.fig.canvas.draw()
-        print("Reset! Configure parameters and click Start Search.")
+        print("Reset! Configure parameters and click Start.")
     
     def show(self):
         """Display the interface"""
@@ -550,11 +593,12 @@ class ConfigurableVisualizer:
 class MainAreaVisualizer:
     """Visualizer for the main display area in ConfigurableVisualizer"""
     
-    def __init__(self, grid_env, ax, fig, delay=0.05):
+    def __init__(self, grid_env, ax, fig, delay=0.05, stop_flag_callback=None):
         self.grid_env = grid_env
         self.ax = ax
         self.fig = fig
         self.delay = delay
+        self.stop_flag_callback = stop_flag_callback
         
         # Color scheme
         self.colors = {
@@ -649,6 +693,11 @@ class MainAreaVisualizer:
         
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()
+        
+        # Check stop flag before delay
+        if self.stop_flag_callback and self.stop_flag_callback():
+            return  # Exit early if stopped
+        
         time.sleep(self.delay)
     
     def show_final_result(self, path, algorithm_name, stats):
