@@ -4,9 +4,9 @@ AI Pathfinder - Uninformed Search Algorithms Visualizer
 """
 
 import sys
-from grid_environment import GridEnvironment
-from search_algorithms import SearchAlgorithms
-from visualizer import InteractiveVisualizer
+from Grid_Environment import GridEnvironment
+from Search_Algorithms import SearchAlgorithms
+from Visualiser import InteractiveVisualizer, ConfigurableVisualizer
 import matplotlib.pyplot as plt
 
 def print_banner():
@@ -22,6 +22,61 @@ def print_banner():
     ╚══════════════════════════════════════════════════════════╝
     """
     print(banner)
+
+def main_gui():
+    """Launch GUI-based interactive visualizer"""
+    print("\nLaunching GUI Interface...")
+    print("="*60)
+    print("Use the configuration panel on the right to:")
+    print("  1. Select algorithm (DLS, IDDFS, or Bidirectional)")
+    print("  2. Configure grid size and obstacles")
+    print("  3. Set start and goal positions")
+    print("  4. Click 'Start Search' to run")
+    print("="*60)
+    
+    visualizer = ConfigurableVisualizer()
+    visualizer.show()
+
+def main_terminal():
+    """Legacy terminal-based interface"""
+    print("\nWelcome to AI Pathfinder (Terminal Mode)!")
+    print("This program visualizes uninformed search algorithms.")
+    
+    while True:
+        choice = get_user_choice()
+        
+        if choice == 0:
+            print("\nThank you for using AI Pathfinder!")
+            print("Goodbye! 👋")
+            sys.exit(0)
+        
+        # Setup grid
+        rows, cols, obs_prob, dyn_prob = setup_grid()
+        grid_env = GridEnvironment(rows, cols, obs_prob, dyn_prob)
+        
+        # Set start and target
+        set_start_target(grid_env)
+        
+        # Visualization speed
+        speed_choice = input("\nVisualization speed (fast/medium/slow, default medium): ").lower() or "medium"
+        delay = {'fast': 0.01, 'medium': 0.05, 'slow': 0.2}.get(speed_choice, 0.05)
+        
+        # Create visualizer
+        visualizer = InteractiveVisualizer(grid_env, delay=delay)
+        
+        # Run algorithm
+        run_algorithm(choice, grid_env, visualizer)
+        
+        # Close visualizer
+        visualizer.close()
+        plt.close('all')
+        
+        # Continue?
+        continue_choice = input("\nRun another algorithm? (y/n): ").lower()
+        if continue_choice != 'y':
+            print("\nThank you for using AI Pathfinder!")
+            print("Goodbye! 👋")
+            break
 
 def get_user_choice():
     """Get algorithm choice from user"""
@@ -188,47 +243,33 @@ def run_algorithm(choice, grid_env, visualizer):
         traceback.print_exc()
 
 def main():
-    """Main execution function"""
+    """Main execution function with mode selection"""
     print_banner()
     
-    print("\nWelcome to AI Pathfinder!")
-    print("This program visualizes uninformed search algorithms.")
+    print("\n" + "="*60)
+    print("Select Mode:")
+    print("="*60)
+    print("1. GUI Mode (Recommended) - Interactive interface")
+    print("2. Terminal Mode - Command-line interface")
+    print("0. Exit")
+    print("="*60)
     
     while True:
-        choice = get_user_choice()
-        
-        if choice == 0:
-            print("\nThank you for using AI Pathfinder!")
-            print("Goodbye! 👋")
-            sys.exit(0)
-        
-        # Setup grid
-        rows, cols, obs_prob, dyn_prob = setup_grid()
-        grid_env = GridEnvironment(rows, cols, obs_prob, dyn_prob)
-        
-        # Set start and target
-        set_start_target(grid_env)
-        
-        # Visualization speed
-        speed_choice = input("\nVisualization speed (fast/medium/slow, default medium): ").lower() or "medium"
-        delay = {'fast': 0.01, 'medium': 0.05, 'slow': 0.2}.get(speed_choice, 0.05)
-        
-        # Create visualizer
-        visualizer = InteractiveVisualizer(grid_env, delay=delay)
-        
-        # Run algorithm
-        run_algorithm(choice, grid_env, visualizer)
-        
-        # Close visualizer
-        visualizer.close()
-        plt.close('all')
-        
-        # Continue?
-        continue_choice = input("\nRun another algorithm? (y/n): ").lower()
-        if continue_choice != 'y':
-            print("\nThank you for using AI Pathfinder!")
-            print("Goodbye! 👋")
-            break
+        try:
+            mode = input("\nEnter your choice (0-2): ")
+            if mode == '1':
+                main_gui()
+                break
+            elif mode == '2':
+                main_terminal()
+                break
+            elif mode == '0':
+                print("\nGoodbye! 👋")
+                sys.exit(0)
+            else:
+                print("Invalid choice! Please enter 1, 2, or 0.")
+        except ValueError:
+            print("Invalid input! Please enter a number.")
 
 if __name__ == "__main__":
     try:
