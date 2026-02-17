@@ -14,10 +14,10 @@ def print_banner():
     banner = """
     ╔══════════════════════════════════════════════════════════╗
     ║                                                          ║
-    ║           AI PATHFINDER VISUALIZER                      ║
+    ║           AI PATHFINDER VISUALIZER                       ║
     ║         Uninformed Search Algorithms                     ║
     ║                                                          ║
-    ║  Algorithms: DLS, IDDFS, Bidirectional Search          ║
+    ║  Algorithms: DLS, IDDFS, Bidirectional Search            ║
     ║                                                          ║
     ╚══════════════════════════════════════════════════════════╝
     """

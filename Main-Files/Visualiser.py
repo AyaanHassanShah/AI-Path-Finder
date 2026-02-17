@@ -315,7 +315,6 @@ class ConfigurableVisualizer:
         
         # Algorithm Selection (Radio buttons)
         ax_algo = plt.axes([panel_left + 0.02, 0.75, panel_width - 0.04, 0.18])
-        ax_algo.set_title('Algorithm Selection', fontsize=10, fontweight='bold', pad=5)
         self.radio_algo = RadioButtons(ax_algo, 
                                        ('BFS', 'DFS', 'UCS', 'DLS', 'IDDFS', 'Bidirectional'),
                                        active=0)
@@ -336,25 +335,25 @@ class ConfigurableVisualizer:
         self.radio_algo.on_clicked(on_algo_change)
         
         # Grid Configuration Section
-        ax_grid_title = plt.axes([panel_left, 0.68, panel_width, 0.03])
+        ax_grid_title = plt.axes([panel_left, 0.69, panel_width, 0.03])
         ax_grid_title.axis('off')
         ax_grid_title.text(0.02, 0.5, 'Grid Configuration', 
                           fontsize=15, fontweight='bold', color='darkblue')
         
         # Grid inputs
-        ax_rows = plt.axes([panel_left, 0.64, panel_width, input_height])
+        ax_rows = plt.axes([panel_left, 0.65, panel_width, input_height])
         self.textbox_rows = TextBox(ax_rows, 'Rows (10-30):', initial='15')
         self.textbox_rows.on_submit(lambda text: self.update_config('rows', text))
         
-        ax_cols = plt.axes([panel_left, 0.60, panel_width, input_height])
+        ax_cols = plt.axes([panel_left, 0.615, panel_width, input_height])
         self.textbox_cols = TextBox(ax_cols, 'Cols (10-30):', initial='15')
         self.textbox_cols.on_submit(lambda text: self.update_config('cols', text))
         
-        ax_obs = plt.axes([panel_left, 0.56, panel_width, input_height])
+        ax_obs = plt.axes([panel_left, 0.58, panel_width, input_height])
         self.textbox_obs = TextBox(ax_obs, 'Obstacles (0-0.3):', initial='0.15')
         self.textbox_obs.on_submit(lambda text: self.update_config('obs_prob', text))
         
-        ax_dyn = plt.axes([panel_left, 0.52, panel_width, input_height])
+        ax_dyn = plt.axes([panel_left, 0.545, panel_width, input_height])
         self.textbox_dyn = TextBox(ax_dyn, 'Dynamic (0-0.05):', initial='0.02')
         self.textbox_dyn.on_submit(lambda text: self.update_config('dyn_prob', text))
         
@@ -369,48 +368,48 @@ class ConfigurableVisualizer:
         self.textbox_start_row = TextBox(ax_start_row, 'Start Row:', initial='0')
         self.textbox_start_row.on_submit(lambda text: self.update_config('start_row', text))
         
-        ax_start_col = plt.axes([panel_left, 0.42, panel_width, input_height])
+        ax_start_col = plt.axes([panel_left, 0.425, panel_width, input_height])
         self.textbox_start_col = TextBox(ax_start_col, 'Start Col:', initial='0')
         self.textbox_start_col.on_submit(lambda text: self.update_config('start_col', text))
         
-        ax_target_row = plt.axes([panel_left, 0.38, panel_width, input_height])
+        ax_target_row = plt.axes([panel_left, 0.39, panel_width, input_height])
         self.textbox_target_row = TextBox(ax_target_row, 'Goal Row:', initial='14')
         self.textbox_target_row.on_submit(lambda text: self.update_config('target_row', text))
         
-        ax_target_col = plt.axes([panel_left, 0.34, panel_width, input_height])
+        ax_target_col = plt.axes([panel_left, 0.355, panel_width, input_height])
         self.textbox_target_col = TextBox(ax_target_col, 'Goal Col:', initial='14')
         self.textbox_target_col.on_submit(lambda text: self.update_config('target_col', text))
         
         # Algorithm Parameters Section
-        ax_param_title = plt.axes([panel_left, 0.22, panel_width, 0.03])
+        ax_param_title = plt.axes([panel_left, 0.31, panel_width, 0.03])
         ax_param_title.axis('off')
-        ax_param_title.text(0.02, 0.5, '═══ Algorithm Parameters ═══', 
-                           fontsize=9, fontweight='bold', color='darkblue')
+        ax_param_title.text(0.02, 0.5, 'Algorithm Parameters', 
+                           fontsize=15, fontweight='bold', color='darkblue')
         
         # Algorithm-specific parameters
-        ax_depth = plt.axes([panel_left, 0.18, panel_width, input_height])
+        ax_depth = plt.axes([panel_left, 0.27, panel_width, input_height])
         self.textbox_depth_limit = TextBox(ax_depth, 'Depth Limit (DLS):', initial='20')
         self.textbox_depth_limit.on_submit(lambda text: self.update_config('depth_limit', text))
         
-        ax_max_depth = plt.axes([panel_left, 0.14, panel_width, input_height])
+        ax_max_depth = plt.axes([panel_left, 0.235, panel_width, input_height])
         self.textbox_max_depth = TextBox(ax_max_depth, 'Max Depth (IDDFS):', initial='50')
         self.textbox_max_depth.on_submit(lambda text: self.update_config('max_depth', text))
         self.textbox_max_depth.set_active(False)
         
         # Speed Control Slider
-        ax_speed_title = plt.axes([panel_left, 0.095, panel_width, 0.02])
+        ax_speed_title = plt.axes([panel_left, 0.19, panel_width, 0.03])
         ax_speed_title.axis('off')
         ax_speed_title.text(0.02, 0.5, 'Visualization Speed', 
-                           fontsize=9, fontweight='bold', color='darkgreen')
+                           fontsize=15, fontweight='bold', color='darkgreen')
         
-        ax_speed = plt.axes([panel_left, 0.07, panel_width, 0.02])
+        ax_speed = plt.axes([panel_left, 0.155, panel_width, 0.02])
         self.slider_speed = Slider(ax_speed, '', 0.001, 0.5, 
                                    valinit=0.05, valstep=0.001)
         # Add speed labels
-        ax_speed_labels = plt.axes([panel_left, 0.055, panel_width, 0.01])
+        ax_speed_labels = plt.axes([panel_left, 0.135, panel_width, 0.015])
         ax_speed_labels.axis('off')
-        ax_speed_labels.text(0.0, 0.5, 'Fast', fontsize=7, ha='left')
-        ax_speed_labels.text(1.0, 0.5, 'Slow', fontsize=7, ha='right')
+        ax_speed_labels.text(0.0, 0.5, 'Fast', fontsize=8, ha='left')
+        ax_speed_labels.text(1.0, 0.5, 'Slow', fontsize=8, ha='right')
         
         def on_speed_change(val):
             self.speed_delay = val
@@ -421,21 +420,21 @@ class ConfigurableVisualizer:
         
         # Action Buttons (3 buttons now)
         button_width = (panel_width - 0.02) / 3
-        ax_start = plt.axes([panel_left, 0.06, button_width, 0.04])
+        ax_start = plt.axes([panel_left, 0.09, button_width, 0.04])
         self.btn_start = Button(ax_start, 'Start', color='lightgreen', hovercolor='green')
         self.btn_start.on_clicked(self.on_start_clicked)
         
-        ax_stop = plt.axes([panel_left + button_width + 0.01, 0.06, button_width, 0.04])
+        ax_stop = plt.axes([panel_left + button_width + 0.01, 0.09, button_width, 0.04])
         self.btn_stop = Button(ax_stop, 'Stop', color='orange', hovercolor='darkorange')
         self.btn_stop.on_clicked(self.on_stop_clicked)
         self.btn_stop.active = False  # Disabled initially
         
-        ax_reset = plt.axes([panel_left + 2 * (button_width + 0.01), 0.06, button_width, 0.04])
+        ax_reset = plt.axes([panel_left + 2 * (button_width + 0.01), 0.09, button_width, 0.04])
         self.btn_reset = Button(ax_reset, 'Reset', color='lightcoral', hovercolor='red')
         self.btn_reset.on_clicked(self.on_reset_clicked)
         
         # Info box at bottom
-        ax_info = plt.axes([panel_left, 0.01, panel_width, 0.04])
+        ax_info = plt.axes([panel_left, 0.02, panel_width, 0.05])
         ax_info.axis('off')
         info_text = 'Configure parameters and click "Start"'
         ax_info.text(0.5, 0.5, info_text, 
