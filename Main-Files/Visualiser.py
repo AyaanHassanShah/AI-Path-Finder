@@ -86,7 +86,7 @@ class PathfindingVisualizer:
         )
         self.ax.add_patch(circle)
         
-    def update(self, frontier, explored, path, algorithm_name="Search", depth_info=""):
+    def update(self, frontier, explored, path, algorithm_name="Search", depth_info="", visit_order=None):
         """
         Update visualization
         
@@ -96,6 +96,7 @@ class PathfindingVisualizer:
             path: List of positions in final path
             algorithm_name: Name of algorithm being visualized
             depth_info: Additional information to display
+            visit_order: Dictionary mapping position to visit sequence number
         """
         self.setup_grid()
         
@@ -105,10 +106,15 @@ class PathfindingVisualizer:
                 if self.grid_env.grid[i][j] == 1:
                     self.draw_cell(i, j, self.colors['obstacle'])
         
-        # Draw explored nodes
+        # Draw explored nodes with visit order numbers
         for pos in explored:
             if pos != self.grid_env.start and pos != self.grid_env.target:
                 self.draw_cell(pos[0], pos[1], self.colors['explored'], alpha=0.6)
+                # Add visit order number in top-left corner
+                if visit_order and pos in visit_order:
+                    self.ax.text(pos[1] - 0.4, pos[0] - 0.4, str(visit_order[pos]), 
+                               ha='left', va='top',
+                               fontsize=8, color='white', fontweight='bold')
         
         # Draw frontier nodes
         for pos in frontier:
@@ -155,10 +161,11 @@ class PathfindingVisualizer:
         if path:
             info_text += f"\nPath Length: {len(path)}"
         
-        self.ax.text(0.02, 0.98, info_text,
+        self.ax.text(0.02, 1.02, info_text,
                     transform=self.ax.transAxes,
                     fontsize=10,
-                    verticalalignment='top',
+                    verticalalignment='bottom',
+                    horizontalalignment='left',
                     bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8))
         
         # Update display
@@ -180,25 +187,23 @@ class PathfindingVisualizer:
             explored=stats.get('explored', []),
             path=path if path else [],
             algorithm_name=algorithm_name,
-            depth_info=f"Completed! {stats.get('info', '')}"
+            depth_info=f"Completed! {stats.get('info', '')}",
+            visit_order=stats.get('visit_order', {})
         )
         
-        # Add completion message
-        if path:
-            message = f"✓ Path Found!\nLength: {len(path)} steps"
-            color = 'green'
-        else:
+        # Add completion message only if no path found
+        if not path:
             message = "✗ No Path Found!"
             color = 'red'
-        
-        self.ax.text(0.5, 0.5, message,
-                    transform=self.ax.transAxes,
-                    fontsize=20,
-                    fontweight='bold',
-                    ha='center',
-                    va='center',
-                    color=color,
-                    bbox=dict(boxstyle='round', facecolor='white', alpha=0.9, edgecolor=color, linewidth=3))
+            
+            self.ax.text(0.5, 0.5, message,
+                        transform=self.ax.transAxes,
+                        fontsize=20,
+                        fontweight='bold',
+                        ha='center',
+                        va='center',
+                        color=color,
+                        bbox=dict(boxstyle='round', facecolor='white', alpha=0.9, edgecolor=color, linewidth=3))
         
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()
@@ -265,11 +270,11 @@ class ConfigurableVisualizer:
     def __init__(self):
         """Initialize the configurable visualizer with control panel"""
         # Create figure with subplots
-        self.fig = plt.figure(figsize=(16, 10))
+        self.fig = plt.figure(figsize=(18, 10))
         self.fig.canvas.manager.set_window_title("AI Pathfinder - Interactive Visualizer")
         
-        # Main visualization area (left side)
-        self.ax_main = plt.subplot2grid((10, 3), (0, 0), colspan=2, rowspan=10)
+        # Main visualization area (left side) - adjusted to prevent overlap
+        self.ax_main = plt.subplot2grid((10, 10), (0, 0), colspan=6, rowspan=10)
         
         # Configuration area (right side)
         self.setup_config_panel()
@@ -529,14 +534,15 @@ class ConfigurableVisualizer:
             # Show final result
             stats = {
                 'explored': search.explored_history,
-                'info': ''
+                'info': '',
+                'visit_order': search.visit_order
             }
             self.main_visualizer.show_final_result(result, algorithm_name, stats)
             
             print(f"\n{'='*60}")
             print(f"Algorithm: {algorithm_name}")
             if result:
-                print(f"✓ Path found! Length: {len(result)}")
+                print(f"Path length: {len(result)}")
             else:
                 print("✗ No path found!")
             print(f"Nodes explored: {len(search.explored_history)}")
@@ -629,7 +635,7 @@ class MainAreaVisualizer:
         )
         self.ax.add_patch(rect)
     
-    def update(self, frontier, explored, path, algorithm_name="Search", depth_info=""):
+    def update(self, frontier, explored, path, algorithm_name="Search", depth_info="", visit_order=None):
         """Update the visualization"""
         # Clear and redraw
         self.ax.clear()
@@ -653,10 +659,15 @@ class MainAreaVisualizer:
                 if self.grid_env.grid[i][j] == 1:
                     self.draw_cell(i, j, self.colors['obstacle'])
         
-        # Draw explored
+        # Draw explored with visit order numbers
         for pos in explored:
             if pos != self.grid_env.start and pos != self.grid_env.target:
                 self.draw_cell(pos[0], pos[1], self.colors['explored'], alpha=0.6)
+                # Add visit order number in top-left corner
+                if visit_order and pos in visit_order:
+                    self.ax.text(pos[1] - 0.4, pos[0] - 0.4, str(visit_order[pos]), 
+                               ha='left', va='top',
+                               fontsize=8, color='white', fontweight='bold')
         
         # Draw frontier
         for pos in frontier:
@@ -695,9 +706,10 @@ class MainAreaVisualizer:
         if path:
             info_text += f" | Path: {len(path)}"
         
-        self.ax.text(0.02, 0.98, info_text,
+        self.ax.text(0.02, 1.02, info_text,
                     transform=self.ax.transAxes,
-                    fontsize=10, verticalalignment='top',
+                    fontsize=10, verticalalignment='bottom',
+                    horizontalalignment='left',
                     bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8))
         
         self.fig.canvas.draw()
@@ -716,23 +728,21 @@ class MainAreaVisualizer:
             explored=stats.get('explored', []),
             path=path if path else [],
             algorithm_name=algorithm_name,
-            depth_info="Completed!"
+            depth_info="Completed!",
+            visit_order=stats.get('visit_order', {})
         )
         
-        # Add result message
-        if path:
-            message = f"✓ Path Found!\nLength: {len(path)}"
-            color = 'green'
-        else:
+        # Add result message only if no path found
+        if not path:
             message = "✗ No Path Found!"
             color = 'red'
-        
-        self.ax.text(0.5, 0.5, message,
-                    transform=self.ax.transAxes,
-                    fontsize=16, fontweight='bold',
-                    ha='center', va='center', color=color,
-                    bbox=dict(boxstyle='round', facecolor='white', 
-                             alpha=0.9, edgecolor=color, linewidth=3))
+            
+            self.ax.text(0.5, 0.5, message,
+                        transform=self.ax.transAxes,
+                        fontsize=16, fontweight='bold',
+                        ha='center', va='center', color=color,
+                        bbox=dict(boxstyle='round', facecolor='white', 
+                                 alpha=0.9, edgecolor=color, linewidth=3))
         
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()

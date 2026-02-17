@@ -18,6 +18,7 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}  # Track visit order for visualization
         
     def depth_limited_search(self, start, target, limit, visualizer=None):
         """
@@ -35,6 +36,8 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
+        visit_counter = [0]  # Use list to allow modification in nested function
         
         def dls_recursive(node, depth, path, explored):
             """Recursive DLS helper"""
@@ -51,6 +54,8 @@ class SearchAlgorithms:
             
             explored.add(node)
             self.explored_history.append(node)
+            visit_counter[0] += 1
+            self.visit_order[node] = visit_counter[0]
             
             # Visualization update
             if visualizer:
@@ -60,7 +65,8 @@ class SearchAlgorithms:
                     explored=list(explored),
                     path=[],
                     algorithm_name="Depth-Limited Search (DLS)",
-                    depth_info=f"Current Depth: {depth}/{limit}"
+                    depth_info=f"Current Depth: {depth}/{limit}",
+                    visit_order=self.visit_order
                 )
             
             # Get neighbors
@@ -88,7 +94,8 @@ class SearchAlgorithms:
                     explored=list(explored),
                     path=[],
                     algorithm_name="Depth-Limited Search (DLS)",
-                    depth_info="Stopped by user"
+                    depth_info="Stopped by user",
+                    visit_order=self.visit_order
                 )
             return None
         
@@ -100,7 +107,8 @@ class SearchAlgorithms:
                     explored=list(explored),
                     path=result,
                     algorithm_name="Depth-Limited Search (DLS)",
-                    depth_info=f"Path Found! Length: {len(result)}"
+                    depth_info=f"Path Found! Length: {len(result)}",
+                    visit_order=self.visit_order
                 )
         
         return result
@@ -121,6 +129,7 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
         
         for depth_limit in range(max_depth):
             # Check for stop flag before each iteration
@@ -132,7 +141,8 @@ class SearchAlgorithms:
                             explored=self.explored_history,
                             path=[],
                             algorithm_name="Iterative Deepening DFS (IDDFS)",
-                            depth_info="Stopped by user"
+                            depth_info="Stopped by user",
+                            visit_order=self.visit_order
                         )
                     return None
             
@@ -146,7 +156,8 @@ class SearchAlgorithms:
                         explored=self.explored_history,
                         path=result,
                         algorithm_name="Iterative Deepening DFS (IDDFS)",
-                        depth_info=f"Found at depth {depth_limit}! Path length: {len(result)}"
+                        depth_info=f"Found at depth {depth_limit}! Path length: {len(result)}",
+                        visit_order=self.visit_order
                     )
                 return result
             
@@ -157,7 +168,8 @@ class SearchAlgorithms:
                     explored=self.explored_history,
                     path=[],
                     algorithm_name="Iterative Deepening DFS (IDDFS)",
-                    depth_info=f"Trying depth limit: {depth_limit + 1}"
+                    depth_info=f"Trying depth limit: {depth_limit + 1}",
+                    visit_order=self.visit_order
                 )
         
         return None
@@ -177,6 +189,8 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
+        visit_counter = 0
         
         # Forward search from start
         frontier_forward = deque([start])
@@ -198,13 +212,19 @@ class SearchAlgorithms:
                             explored=self.explored_history,
                             path=[],
                             algorithm_name="Bidirectional Search",
-                            depth_info="Stopped by user"
+                            depth_info="Stopped by user",
+                            visit_order=self.visit_order
                         )
                     return None
             
             # Forward step
             if frontier_forward:
                 current_forward = frontier_forward.popleft()
+                
+                # Track visit order
+                if current_forward not in self.visit_order:
+                    visit_counter += 1
+                    self.visit_order[current_forward] = visit_counter
                 
                 # Check if we met the backward search
                 if current_forward in explored_backward:
@@ -235,6 +255,11 @@ class SearchAlgorithms:
             if frontier_backward:
                 current_backward = frontier_backward.popleft()
                 
+                # Track visit order
+                if current_backward not in self.visit_order:
+                    visit_counter += 1
+                    self.visit_order[current_backward] = visit_counter
+                
                 # Check if we met the forward search
                 if current_backward in explored_forward:
                     meeting_point = current_backward
@@ -257,7 +282,8 @@ class SearchAlgorithms:
                         explored=self.explored_history,
                         path=[],
                         algorithm_name="Bidirectional Search",
-                        depth_info=f"Forward: {len(explored_forward)} | Backward: {len(explored_backward)}"
+                        depth_info=f"Forward: {len(explored_forward)} | Backward: {len(explored_backward)}",
+                        visit_order=self.visit_order
                     )
         
         # Reconstruct path if meeting point found
@@ -286,7 +312,8 @@ class SearchAlgorithms:
                     explored=self.explored_history,
                     path=self.path,
                     algorithm_name="Bidirectional Search",
-                    depth_info=f"Paths met! Total length: {len(self.path)}"
+                    depth_info=f"Paths met! Total length: {len(self.path)}",
+                    visit_order=self.visit_order
                 )
             
             return self.path
@@ -329,11 +356,13 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
         
         queue = deque([start])
         parent = {start: None}
         visited = {start}
         steps = 0
+        visit_counter = 0
         
         while queue:
             steps += 1
@@ -353,6 +382,8 @@ class SearchAlgorithms:
             
             current = queue.popleft()
             self.explored_history.append(current)
+            visit_counter += 1
+            self.visit_order[current] = visit_counter
             
             if current == target:
                 self.path = self.reconstruct_path(parent, current)
@@ -362,7 +393,8 @@ class SearchAlgorithms:
                         explored=self.explored_history,
                         path=self.path,
                         algorithm_name="Breadth-First Search (BFS)",
-                        depth_info=f"Path Found! Length: {len(self.path)}"
+                        depth_info=f"Path Found! Length: {len(self.path)}",
+                        visit_order=self.visit_order
                     )
                 return self.path
             
@@ -380,7 +412,8 @@ class SearchAlgorithms:
                     explored=self.explored_history,
                     path=[],
                     algorithm_name="Breadth-First Search (BFS)",
-                    depth_info=f"Explored: {len(self.explored_history)} nodes"
+                    depth_info=f"Explored: {len(self.explored_history)} nodes",
+                    visit_order=self.visit_order
                 )
         
         return None
@@ -400,12 +433,14 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
         
         stack = [start]
         parent = {start: None}
         visited = {start}
         explored_set = set()
         steps = 0
+        visit_counter = 0
         
         while stack:
             steps += 1
@@ -419,7 +454,8 @@ class SearchAlgorithms:
                             explored=self.explored_history,
                             path=[],
                             algorithm_name="Depth-First Search (DFS)",
-                            depth_info="Stopped by user"
+                            depth_info="Stopped by user",
+                            visit_order=self.visit_order
                         )
                     return None
             
@@ -430,6 +466,8 @@ class SearchAlgorithms:
             
             explored_set.add(current)
             self.explored_history.append(current)
+            visit_counter += 1
+            self.visit_order[current] = visit_counter
             
             if current == target:
                 self.path = self.reconstruct_path(parent, current)
@@ -439,7 +477,8 @@ class SearchAlgorithms:
                         explored=self.explored_history,
                         path=self.path,
                         algorithm_name="Depth-First Search (DFS)",
-                        depth_info=f"Path Found! Length: {len(self.path)}"
+                        depth_info=f"Path Found! Length: {len(self.path)}",
+                        visit_order=self.visit_order
                     )
                 return self.path
             
@@ -459,7 +498,8 @@ class SearchAlgorithms:
                     explored=self.explored_history,
                     path=[],
                     algorithm_name="Depth-First Search (DFS)",
-                    depth_info=f"Explored: {len(self.explored_history)} nodes"
+                    depth_info=f"Explored: {len(self.explored_history)} nodes",
+                    visit_order=self.visit_order
                 )
         
         return None
@@ -479,6 +519,7 @@ class SearchAlgorithms:
         self.frontier_history = []
         self.explored_history = []
         self.path = []
+        self.visit_order = {}
         
         heap = [(0, start)]
         parent = {start: None}
@@ -486,6 +527,7 @@ class SearchAlgorithms:
         visited = set()
         frontier_set = {start}
         steps = 0
+        visit_counter = 0
         
         while heap:
             steps += 1
@@ -499,7 +541,8 @@ class SearchAlgorithms:
                             explored=self.explored_history,
                             path=[],
                             algorithm_name="Uniform Cost Search (UCS)",
-                            depth_info="Stopped by user"
+                            depth_info="Stopped by user",
+                            visit_order=self.visit_order
                         )
                     return None
             
@@ -513,6 +556,8 @@ class SearchAlgorithms:
             
             visited.add(current)
             self.explored_history.append(current)
+            visit_counter += 1
+            self.visit_order[current] = visit_counter
             
             if current == target:
                 self.path = self.reconstruct_path(parent, current)
@@ -522,7 +567,8 @@ class SearchAlgorithms:
                         explored=self.explored_history,
                         path=self.path,
                         algorithm_name="Uniform Cost Search (UCS)",
-                        depth_info=f"Path Found! Cost: {current_cost:.2f}"
+                        depth_info=f"Path Found! Cost: {current_cost:.2f}",
+                        visit_order=self.visit_order
                     )
                 return self.path
             
@@ -553,7 +599,8 @@ class SearchAlgorithms:
                     explored=self.explored_history,
                     path=[],
                     algorithm_name="Uniform Cost Search (UCS)",
-                    depth_info=f"Explored: {len(self.explored_history)} | Cost: {current_cost:.2f}"
+                    depth_info=f"Explored: {len(self.explored_history)} | Cost: {current_cost:.2f}",
+                    visit_order=self.visit_order
                 )
         
         return None

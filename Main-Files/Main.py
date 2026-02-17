@@ -220,7 +220,8 @@ def run_algorithm(choice, grid_env, visualizer):
         # Show final result
         stats = {
             'explored': search.explored_history,
-            'info': ''
+            'info': '',
+            'visit_order': search.visit_order
         }
         visualizer.show_final_result(result, algorithm_name, stats)
         
@@ -229,7 +230,6 @@ def run_algorithm(choice, grid_env, visualizer):
         print("Results:")
         print("="*60)
         if result:
-            print(f"✓ Path found!")
             print(f"  Path length: {len(result)}")
             print(f"  Nodes explored: {len(search.explored_history)}")
         else:
