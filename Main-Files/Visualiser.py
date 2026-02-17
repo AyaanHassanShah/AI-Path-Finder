@@ -338,8 +338,8 @@ class ConfigurableVisualizer:
         # Grid Configuration Section
         ax_grid_title = plt.axes([panel_left, 0.73, panel_width, 0.03])
         ax_grid_title.axis('off')
-        ax_grid_title.text(0.02, 0.5, '═══ Grid Configuration ═══', 
-                          fontsize=9, fontweight='bold', color='darkblue')
+        ax_grid_title.text(0.02, 0.5, 'Grid Configuration', 
+                          fontsize=15, fontweight='bold', color='darkblue')
         
         # Grid inputs
         ax_rows = plt.axes([panel_left, 0.69, panel_width, input_height])
@@ -361,8 +361,8 @@ class ConfigurableVisualizer:
         # Start/Goal Configuration Section
         ax_pos_title = plt.axes([panel_left, 0.50, panel_width, 0.03])
         ax_pos_title.axis('off')
-        ax_pos_title.text(0.02, 0.5, '═══ Start & Goal Positions ═══', 
-                         fontsize=9, fontweight='bold', color='darkblue')
+        ax_pos_title.text(0.02, 0.5, 'Start & Goal Positions', 
+                         fontsize=15, fontweight='bold', color='darkblue')
         
         # Position inputs
         ax_start_row = plt.axes([panel_left, 0.46, panel_width, input_height])
@@ -384,8 +384,8 @@ class ConfigurableVisualizer:
         # Algorithm Parameters Section
         ax_param_title = plt.axes([panel_left, 0.27, panel_width, 0.03])
         ax_param_title.axis('off')
-        ax_param_title.text(0.02, 0.5, '═══ Algorithm Parameters ═══', 
-                           fontsize=9, fontweight='bold', color='darkblue')
+        ax_param_title.text(0.02, 0.5, 'Algorithm Parameters', 
+                           fontsize=15, fontweight='bold', color='darkblue')
         
         # Algorithm-specific parameters
         ax_depth = plt.axes([panel_left, 0.23, panel_width, input_height])
@@ -401,7 +401,7 @@ class ConfigurableVisualizer:
         ax_speed_title = plt.axes([panel_left, 0.145, panel_width, 0.02])
         ax_speed_title.axis('off')
         ax_speed_title.text(0.02, 0.5, 'Visualization Speed', 
-                           fontsize=9, fontweight='bold', color='darkgreen')
+                           fontsize=15, fontweight='bold', color='darkgreen')
         
         ax_speed = plt.axes([panel_left, 0.12, panel_width, 0.02])
         self.slider_speed = Slider(ax_speed, '', 0.001, 0.5, 
